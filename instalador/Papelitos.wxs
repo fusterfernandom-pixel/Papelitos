@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="24717C9A-6499-43D1-86FA-E4E5DF74E7BB"
+           Name="Papelitos" Language="3082" Codepage="1252" Version="1.3.0"
+           Manufacturer="Papelitos" UpgradeCode="084BCBA4-FF7E-4E42-9A67-222446B4712E">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             InstallPrivileges="limited" SummaryCodepage="1252" Description="Papelitos para Windows" />
+    <MajorUpgrade DowngradeErrorMessage="Ya hay una versión más reciente de Papelitos instalada." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" />
+    <Condition Message="Papelitos necesita Microsoft .NET Framework 4.8 o posterior.">
+      Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED
+    </Condition>
+    <Icon Id="Papelitos.ico" SourceFile="$(var.Assets)\Papelitos.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="Papelitos.ico"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLFOLDER" Name="Papelitos">
+            <Component Id="App" Guid="145BCF91-35BD-4438-803A-8900A52EF85C">
+              <File Id="PapelitosExe" Name="Papelitos.exe" Source="$(var.AppFile)" />
+              <RegistryValue Root="HKCU" Key="Software\Papelitos\Instalacion" Name="Ruta"
+                             Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+              <RemoveFolder Id="QuitarCarpeta" On="uninstall" />
+            </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="Inicio" Guid="F3EF8669-6ADB-4421-8C4C-BA45222D94B5">
+          <Shortcut Id="AbrirInicio" Name="Papelitos" Description="Pegatinas para el escritorio"
+                    Target="[INSTALLFOLDER]Papelitos.exe" WorkingDirectory="INSTALLFOLDER" Icon="Papelitos.ico"/>
+          <RegistryValue Root="HKCU" Key="Software\Papelitos\Instalacion" Name="Inicio"
+                         Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="Escritorio" Guid="8658A029-48E1-446D-8E85-686AF2D05BFF">
+          <Shortcut Id="AbrirEscritorio" Name="Papelitos" Description="Pegatinas para el escritorio"
+                    Target="[INSTALLFOLDER]Papelitos.exe" WorkingDirectory="INSTALLFOLDER" Icon="Papelitos.ico"/>
+          <RegistryValue Root="HKCU" Key="Software\Papelitos\Instalacion" Name="Escritorio"
+                         Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="Papelitos" Title="Papelitos" Level="1" Absent="disallow">
+      <ComponentRef Id="App"/>
+      <ComponentRef Id="Inicio"/>
+      <ComponentRef Id="Escritorio"/>
+    </Feature>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Abrí Papelitos desde Inicio o el escritorio. Presioná Win + D para ver tus pegatinas."/>
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.Assets)\Fondo.bmp"/>
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.Assets)\Franja.bmp"/>
+    <UI>
+      <UIRef Id="WixUI_InstallDir"/>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="20">NOT Installed AND NOT PATCH</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="20">NOT Installed AND NOT PATCH</Publish>
+    </UI>
+    <UIRef Id="WixUI_ErrorProgressText"/>
+  </Product>
+</Wix>
